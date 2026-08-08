@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 interface IntakeFormProps {
   onSubmit: (data: IntakeData) => void;
   onClose: () => void;
@@ -14,8 +16,12 @@ export interface IntakeData {
 }
 
 export default function IntakeForm({ onSubmit, onClose }: IntakeFormProps) {
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsSubmitting(true);
+
     const form = e.currentTarget;
     const data: IntakeData = {
       name: (form.elements.namedItem("name") as HTMLInputElement).value,
@@ -24,7 +30,9 @@ export default function IntakeForm({ onSubmit, onClose }: IntakeFormProps) {
       reason: (form.elements.namedItem("reason") as HTMLTextAreaElement).value,
       insurance: (form.elements.namedItem("insurance") as HTMLInputElement).value,
     };
-    onSubmit(data);
+
+    await onSubmit(data);
+    setIsSubmitting(false);
   };
 
   return (
@@ -36,7 +44,9 @@ export default function IntakeForm({ onSubmit, onClose }: IntakeFormProps) {
           </h2>
           <button
             onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-xl"
+            disabled={isSubmitting}
+            aria-label="Close intake form"
+            className="text-gray-400 hover:text-gray-600 text-xl disabled:opacity-50"
           >
             ✕
           </button>
@@ -48,43 +58,82 @@ export default function IntakeForm({ onSubmit, onClose }: IntakeFormProps) {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <input
+            aria-label="Full name"
             name="name"
             type="text"
             placeholder="Full name"
             required
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            disabled={isSubmitting}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           />
           <input
+            aria-label="Email address"
             name="email"
             type="email"
             placeholder="Email address"
             required
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            disabled={isSubmitting}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           />
           <input
+            aria-label="Phone number"
             name="phone"
             type="tel"
             placeholder="Phone number"
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            disabled={isSubmitting}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           />
           <input
+            aria-label="Insurance provider"
             name="insurance"
             type="text"
             placeholder="Insurance provider (e.g. Blue Cross)"
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            disabled={isSubmitting}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           />
           <textarea
+            aria-label="Reason for visit"
             name="reason"
             placeholder="Reason for visit"
             rows={3}
             required
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            disabled={isSubmitting}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none disabled:opacity-50"
           />
           <button
             type="submit"
-            className="bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 mt-1"
+            disabled={isSubmitting}
+            aria-label="Submit intake form"
+            className="bg-blue-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 mt-1 disabled:opacity-70 flex items-center justify-center gap-2"
           >
-            Submit
+            {isSubmitting ? (
+              <>
+                <svg
+                  className="animate-spin h-4 w-4 text-white"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
+                </svg>
+                Submitting...
+              </>
+            ) : (
+              "Submit"
+            )}
           </button>
         </form>
       </div>

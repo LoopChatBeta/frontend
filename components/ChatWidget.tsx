@@ -46,9 +46,23 @@ export default function ChatWidget({
   const conversationIdRef = useRef(crypto.randomUUID());
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, sandboxStatus]);
+      const timer = setTimeout(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return () => clearTimeout(timer);
+    }, [messages, sandboxStatus]);
 
+
+// Scroll to bottom when intake data arrives — shows Submit Insurance Request button
+useEffect(() => {
+  if (intakeData) {
+    const timer = setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, 150);
+    return () => clearTimeout(timer);
+  }
+}, [intakeData]);
+    
   const quickReplies = [
     'Schedule Appointment',
     'Insurance Accepted',
