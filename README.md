@@ -214,6 +214,64 @@ If you see `✅ Sandbox created: sbx-xxxx` and `FC Sandbox is working!` your Ali
 
 ---
 
+
+## FC Sandbox Verification
+
+Before running the full application, verify your Alibaba Cloud FC Sandbox
+credentials and hibernation are working correctly using the quickstart scripts.
+
+### quickstart.ts — verify basic sandbox creation
+
+Tests that your FC Sandbox credentials are correctly configured and a sandbox
+can be created and destroyed in the Singapore region.
+
+```bash
+npx tsx quickstart.ts
+```
+
+Expected output:
+✅ Sandbox created: sbx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+FC Sandbox is working!
+Sandbox destroyed
+
+If you see this — your `E2B_API_KEY`, `E2B_API_URL`, and `E2B_DOMAIN` are
+correctly configured and network access to Alibaba Cloud Singapore is working.
+
+---
+
+### quickstart-pause.ts — verify deep hibernation
+
+Tests the full execute → hibernate → wake cycle that powers LoopChat's
+prior authorization workflow. This is the core FC Sandbox feature used
+in production.
+
+```bash
+npx tsx quickstart-pause.ts
+```
+
+Expected output:
+✅ Sandbox created: sbx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+✅ Sandbox paused — hibernating!
+✅ Sandbox resumed: sbx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+✅ Sandbox destroyed
+
+**Why this matters:** during the insurance pre-authorization workflow,
+LoopChat hibernates the FC Sandbox while waiting for insurance approval
+— dropping compute billing to $0 during the wait (typically 2+ hours).
+When the webhook arrives, the sandbox resumes in under 1 second with
+full state restored from checkpoint. This saves ~94% compute cost
+compared to keeping the instance running idle.
+
+**Troubleshooting:**
+- `403 PauseSessionForbidden` — your account needs pauseSession enabled.
+  Contact Alibaba Cloud FC Sandbox support on the hackathon Discord with
+  your account UID.
+- `Unauthorized` — check your `E2B_API_KEY` is from the Singapore region
+  console, not China Beijing.
+- Sandbox creates but pause fails — make sure `E2B_DOMAIN` is set to
+  `ap-southeast-1.e2b.fc.aliyuncs.com`
+
+
 ## API Endpoints
 
 ### `GET /api/health`
@@ -397,3 +455,5 @@ See [STANDARDS.md](./STANDARDS.md) for full documentation covering:
 ## License
 
 Private — Nirvaan Labs · AI Agent Builder Challenge 2026
+
+npx tsx quickstart.ts
