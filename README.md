@@ -2,7 +2,7 @@
 
 > AI-powered patient engagement for healthcare clinics — built on Alibaba Cloud FC Sandbox, Qwen, and Next.js.
 
-LoopChat lets a clinic ingest its public website, answer patient questions in real-time chat, capture structured intake data, and automatically follow up by email — turning anonymous website visits into qualified, booked appointments.
+LoopChat lets a clinic ingest its public website, answer patient questions in real-time chat, capture structured intake data, and automatically follow up by email — turning anonymous website visits into qualified, booked appointments...
 
 The core technical innovation is a **long-running prior authorization workflow** powered by **Alibaba Cloud FC Sandbox deep hibernation**: the AI agent executes the intake, submits the insurance request, hibernates (billing drops to $0 while waiting), and resumes automatically when the webhook arrives — restoring full state in under 1 second.
 
